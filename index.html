@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Diabetes Prediction</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; }
+    label { display: block; margin-top: 10px; }
+    input { width: 100%; padding: 6px; margin-top: 4px; }
+    button { margin-top: 15px; padding: 8px 12px; }
+    #result { margin-top: 15px; font-weight: bold; }
+ </style>
+
+  
+</head>
+<body>
+  <h2>Diabetes Prediction</h2>
+
+  <label>Pregnancies
+    <input type="number" id="Pregnancies" value="2">
+  </label>
+
+  <label>Glucose
+    <input type="number" id="Glucose" value="130">
+  </label>
+
+  <label>BloodPressure
+    <input type="number" id="BloodPressure" value="70">
+  </label>
+
+  <label>SkinThickness
+    <input type="number" id="SkinThickness" value="20">
+  </label>
+
+  <label>Insulin
+    <input type="number" id="Insulin" value="80">
+  </label>
+
+  <label>BMI
+    <input type="number" step="0.1" id="BMI" value="30.5">
+  </label>
+
+  <label>DiabetesPedigreeFunction
+    <input type="number" step="0.01" id="DiabetesPedigreeFunction" value="0.5">
+  </label>
+
+  <label>Age
+    <input type="number" id="Age" value="40">
+  </label>
+
+  <label>Model
+    <select id="model">
+      <option value="logistic">Logistic Regression</option>
+      <option value="tree">Decision Tree</option>
+    </select>
+  </label>
+
+  <button onclick="sendRequest()">Predict</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function sendRequest() {
+      const backend = "https://ml-fastapi-backend-diabetes.onrender.com"; 
+
+      const data = {
+        Pregnancies: Number(document.getElementById("Pregnancies").value),
+        Glucose: Number(document.getElementById("Glucose").value),
+        BloodPressure: Number(document.getElementById("BloodPressure").value),
+        SkinThickness: Number(document.getElementById("SkinThickness").value),
+        Insulin: Number(document.getElementById("Insulin").value),
+        BMI: Number(document.getElementById("BMI").value),
+        DiabetesPedigreeFunction: Number(document.getElementById("DiabetesPedigreeFunction").value),
+        Age: Number(document.getElementById("Age").value)
+      };
+
+      const model = document.getElementById("model").value;
+      const endpoint = model === "logistic" ? "/predict/logistic" : "/predict/tree";
+
+      try {
+        const response = await fetch(backend + endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const json = await response.json();
+        const hasDiabetes = json.diabetes === 1 ? "YES (1)" : "NO (0)";
+        document.getElementById("result").textContent =
+          `Model: ${json.model} → Diabetes: ${hasDiabetes}`;
+      } catch (err) {
+        document.getElementById("result").textContent = "Error calling API";
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
